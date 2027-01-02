@@ -525,12 +525,12 @@ func listReferrersAndChildren(ctx context.Context, src content.ReadOnlyGraphStor
 func TestRecursiveCopy_nestedIndexes(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	amd64 := packTestManifest(t, src, "application/vnd.test.amd64", nil)
-	arm64 := packTestManifest(t, src, "application/vnd.test.arm64", nil)
+	amd64 := packTestManifest(t, src, "application/vnd.test.amd64")
+	arm64 := packTestManifest(t, src, "application/vnd.test.arm64")
 	inner := pushTestIndex(t, src, amd64, arm64)
 	// amd64 and inner are listed more than once.
 	root := pushTestIndex(t, src, pushTestIndex(t, src, inner, amd64), inner)
-	bundled := packTestManifest(t, src, "application/vnd.test.bundled", nil)
+	bundled := packTestManifest(t, src, "application/vnd.test.bundled")
 	want := map[string]ocispec.Descriptor{
 		"index":                         root,
 		"referrer index":                pushReferrerIndex(t, src, root, bundled),
@@ -625,10 +625,10 @@ func TestCopyReferrers_dropsOwnChildren(t *testing.T) {
 func TestCopyReferrers_nestedIndexes(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	amd64 := packTestManifest(t, src, "application/vnd.test.amd64", nil)
+	amd64 := packTestManifest(t, src, "application/vnd.test.amd64")
 	inner := pushTestIndex(t, src, amd64)
 	root := pushTestIndex(t, src, inner)
-	bundled := packTestManifest(t, src, "application/vnd.test.bundled", nil)
+	bundled := packTestManifest(t, src, "application/vnd.test.bundled")
 	bundle := pushReferrerIndex(t, src, root, bundled)
 	referrers := map[string]ocispec.Descriptor{
 		"referrer of amd64":             pushReferrer(t, src, amd64, "application/vnd.test.signature"),
@@ -672,8 +672,8 @@ func TestCopyReferrers_sparseNestedIndex(t *testing.T) {
 func TestCopyReferrers_referrerInNestedIndex(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	amd64 := packTestManifest(t, src, "application/vnd.test.amd64", nil)
-	arm64 := packTestManifest(t, src, "application/vnd.test.arm64", nil)
+	amd64 := packTestManifest(t, src, "application/vnd.test.amd64")
+	arm64 := packTestManifest(t, src, "application/vnd.test.arm64")
 	amd64Signature := pushReferrer(t, src, amd64, "application/vnd.test.signature")
 	arm64Signature := pushReferrer(t, src, arm64, "application/vnd.test.signature")
 	// The signatures are subjects themselves, but still have to be copied.
@@ -704,9 +704,9 @@ func TestCopyReferrers_referrerInNestedIndex(t *testing.T) {
 func TestCopyReferrers_referrerIndexListsArtifactManifest(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	amd64 := packTestManifest(t, src, "application/vnd.test.amd64", nil)
-	arm64 := packTestManifest(t, src, "application/vnd.test.arm64", nil)
-	ppc64le := packTestManifest(t, src, "application/vnd.test.ppc64le", nil)
+	amd64 := packTestManifest(t, src, "application/vnd.test.amd64")
+	arm64 := packTestManifest(t, src, "application/vnd.test.arm64")
+	ppc64le := packTestManifest(t, src, "application/vnd.test.ppc64le")
 	inner := pushTestIndex(t, src, amd64, ppc64le)
 	root := pushTestIndex(t, src, inner, arm64)
 	rootBundle := pushReferrerIndex(t, src, root, amd64)
@@ -725,7 +725,7 @@ func TestCopyReferrers_referrerIndexListsArtifactManifest(t *testing.T) {
 func TestCopyReferrers_rootIsReferrer(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	amd64 := packTestManifest(t, src, "application/vnd.test.amd64", nil)
+	amd64 := packTestManifest(t, src, "application/vnd.test.amd64")
 	signature := pushReferrer(t, src, amd64, "application/vnd.test.signature")
 	root := pushReferrerIndex(t, src, signature, amd64)
 
@@ -742,7 +742,7 @@ func TestCopyReferrers_rootIsReferrer(t *testing.T) {
 func TestCopyReferrers_reportsContentOnce(t *testing.T) {
 	ctx := context.Background()
 	src := memory.New()
-	root := packTestManifest(t, src, "application/vnd.test.amd64", nil)
+	root := packTestManifest(t, src, "application/vnd.test.amd64")
 	sbom := pushReferrer(t, src, root, "application/vnd.test.sbom")
 	signature := pushReferrer(t, src, sbom, "application/vnd.test.signature")
 
@@ -884,9 +884,9 @@ func assertExists(t *testing.T, target content.ReadOnlyStorage, want bool, descs
 	}
 }
 
-func packTestManifest(t *testing.T, store oras.Target, artifactType string, subject *ocispec.Descriptor) ocispec.Descriptor {
+func packTestManifest(t *testing.T, store oras.Target, artifactType string) ocispec.Descriptor {
 	t.Helper()
-	desc, err := oras.PackManifest(context.Background(), store, oras.PackManifestVersion1_1, artifactType, oras.PackManifestOptions{Subject: subject})
+	desc, err := oras.PackManifest(context.Background(), store, oras.PackManifestVersion1_1, artifactType, oras.PackManifestOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

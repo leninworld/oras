@@ -64,7 +64,6 @@ var (
 	manifestDigest  = "sha256:1bb053792feb8d8d590001c212f2defad9277e091d2aa868cde2879ff41abb1b"
 	configContent   = []byte("{}")
 	configDigest    = "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
-	configMediaType = "application/vnd.oci.empty.v1+json"
 	host            string
 	repoFrom        = "from"
 	repoTo          = "to"
