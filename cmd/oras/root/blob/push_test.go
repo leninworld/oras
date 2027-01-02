@@ -466,6 +466,36 @@ func Test_reportStreamed(t *testing.T) {
 	}
 }
 
+func Test_pushCmd_invalidFileDoesNotCreateOCILayout(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		file    string
+		flags   []string
+		wantErr string
+	}{
+		{"missing file", "missing.txt", nil, "failed to open missing.txt"},
+		{"directory", ".", nil, ". is a directory"},
+		{"wrong size", "blob.txt", []string{"--size", "5"}, "input size 5 does not match the actual content size 4"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			if err := os.WriteFile("blob.txt", []byte("test"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			const layout = "new-dir"
+			cmd := pushCmd()
+			cmd.SetArgs(append([]string{"--oci-layout", layout, tt.file}, tt.flags...))
+			cmd.SetOut(io.Discard)
+			cmd.SetErr(io.Discard)
+			if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("Execute() error = %v, want an error containing %q", err, tt.wantErr)
+			}
+			requireBlobLayoutNotExist(t, layout)
+		})
+	}
+}
+
 func Test_pushCmd_negativeSize(t *testing.T) {
 	for _, tc := range []struct {
 		name string

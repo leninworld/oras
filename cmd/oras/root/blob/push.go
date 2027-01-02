@@ -139,9 +139,13 @@ func pushBlob(cmd *cobra.Command, opts *pushBlobOptions) (err error) {
 	ctx, logger := command.GetLogger(cmd, &opts.Common)
 	opts.ChunkSize = int64(opts.chunkSize)
 
-	target, err := opts.NewTarget(opts.Common, logger)
-	if err != nil {
-		return err
+	// Opening an OCI image layout creates it, so that waits until the blob is
+	// ready. A registry comes first, to report a wrong option right away.
+	var target oras.GraphTarget
+	if opts.Type != option.TargetTypeOCILayout {
+		if target, err = opts.NewTarget(opts.Common, logger); err != nil {
+			return err
+		}
 	}
 
 	// prepare blob content
@@ -150,6 +154,12 @@ func pushBlob(cmd *cobra.Command, opts *pushBlobOptions) (err error) {
 		return err
 	}
 	defer func() { _ = rc.Close() }()
+
+	if target == nil {
+		if target, err = opts.NewTarget(opts.Common, logger); err != nil {
+			return err
+		}
+	}
 
 	var metadataHandler metadata.BlobPushHandler
 	if isStreamed(desc) {
