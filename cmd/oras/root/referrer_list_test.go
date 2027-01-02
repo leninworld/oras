@@ -40,6 +40,7 @@ import (
 	"github.com/oras-project/oras-go/v3/registry"
 	"oras.land/oras/cmd/oras/internal/display/displaytest"
 	"oras.land/oras/cmd/oras/internal/display/metadata/model"
+	"oras.land/oras/internal/copyutil"
 	orasio "oras.land/oras/internal/io"
 	"oras.land/oras/internal/logutil/logtest"
 )
@@ -576,7 +577,7 @@ func Test_backup_forgetsReplacedReferrersTheLayoutDoesNotHold(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		index, err := fetchIndex(ctx, store, list)
+		index, err := copyutil.FetchIndex(ctx, store, list)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1083,7 +1084,7 @@ func Test_restore_skipsReferrersWhenTheBackupHasNoLists(t *testing.T) {
 		},
 	}
 	// A backup from an earlier version copies the referrers and does not write lists.
-	if err := recursiveCopy(ctx, repo, dst, "localhost:5000/old:v1", manifest, opts); err != nil {
+	if err := copyutil.RecursiveCopy(ctx, repo, dst, "localhost:5000/old:v1", manifest, opts); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1127,7 +1128,7 @@ func Test_restore_warnsForTheRepositoryThatHasNoList(t *testing.T) {
 			return registry.Referrers(ctx, src, desc, "")
 		},
 	}
-	if err := recursiveCopy(ctx, oldRepo, dst, "localhost:5000/old:v1", oldManifest, opts); err != nil {
+	if err := copyutil.RecursiveCopy(ctx, oldRepo, dst, "localhost:5000/old:v1", oldManifest, opts); err != nil {
 		t.Fatal(err)
 	}
 	recorder := &displaytest.CallRecorder{}
@@ -1190,7 +1191,7 @@ func Test_restore_warnsForReferrersAClearedListNeverNamed(t *testing.T) {
 			return registry.Referrers(ctx, src, desc, "")
 		},
 	}
-	if err := recursiveCopy(ctx, oldRepo, dst, "localhost:5000/old:v1", manifest, opts); err != nil {
+	if err := copyutil.RecursiveCopy(ctx, oldRepo, dst, "localhost:5000/old:v1", manifest, opts); err != nil {
 		t.Fatal(err)
 	}
 	sources := []backupSource{{repository: "localhost:5000/new", tags: []string{"v1"}}}
@@ -1273,7 +1274,7 @@ func (s *lateReferrer) Predecessors(ctx context.Context, node ocispec.Descriptor
 	}
 	s.calls++
 	if s.calls == 1 {
-		return withoutDigests(refs, []ocispec.Descriptor{s.extra}), nil
+		return copyutil.WithoutDigests(refs, []ocispec.Descriptor{s.extra}), nil
 	}
 	return refs, nil
 }
@@ -1296,7 +1297,7 @@ func (s *shrinkingReferrer) Predecessors(ctx context.Context, node ocispec.Descr
 	if s.calls == 1 {
 		return refs, nil
 	}
-	return withoutDigests(refs, []ocispec.Descriptor{s.drop}), nil
+	return copyutil.WithoutDigests(refs, []ocispec.Descriptor{s.drop}), nil
 }
 
 // listingStore lists tags, which memory.Store does not.
@@ -1537,7 +1538,7 @@ func referrerListManifests(t *testing.T, layout, ref string) []ocispec.Descripto
 	if err != nil {
 		t.Fatal(err)
 	}
-	manifests, err := indexManifests(context.Background(), store, desc)
+	manifests, err := copyutil.IndexManifests(context.Background(), store, desc)
 	if err != nil {
 		t.Fatal(err)
 	}

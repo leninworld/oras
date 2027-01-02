@@ -13,8 +13,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package copyutil holds the graph logic behind `oras cp` that does not depend
-// on the command, so it can be tested without cobra or a registry.
+// Package copyutil implements platform selection and referrer copying for ORAS commands.
 package copyutil
 
 import (

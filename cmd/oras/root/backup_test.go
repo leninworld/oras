@@ -50,6 +50,7 @@ import (
 	"oras.land/oras/internal/docker"
 	"oras.land/oras/internal/logutil/logtest"
 	"oras.land/oras/internal/manifestutil"
+	"oras.land/oras/internal/testutils"
 )
 
 // backupTestSources returns a function that returns src for every repository.
@@ -1964,7 +1965,7 @@ func Test_doBackup_dryRunErrors(t *testing.T) {
 	})
 
 	t.Run("index cannot be fetched for its referrers", func(t *testing.T) {
-		src, _, _ := newMultiPlatformSource(t)
+		src, _, _ := testutils.NewMultiPlatformSource(t)
 		_, _, err := dryRunBackupTest(t, true, []backupSource{{repository: "localhost:5000/a", tags: []string{"source"}}}, map[string]oras.GraphTarget{"localhost:5000/a": fetchFailTarget{src}})
 		if err == nil || !strings.Contains(err.Error(), `failed to find referrers of tag "source"`) {
 			t.Fatalf("doBackup() error = %v, want a referrer error", err)

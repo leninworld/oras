@@ -52,6 +52,7 @@ import (
 	"oras.land/oras/cmd/oras/internal/option"
 	"oras.land/oras/cmd/oras/internal/output"
 	"oras.land/oras/internal/contentutil"
+	"oras.land/oras/internal/copyutil"
 	"oras.land/oras/internal/descriptor"
 	"oras.land/oras/internal/docker"
 	orasio "oras.land/oras/internal/io"
@@ -473,7 +474,7 @@ func backupOneTag(
 			seen = &referrerSeen{}
 			copyOpts := extCopyGraphOpts
 			copyOpts.FindPredecessors = seen.find
-			return recursiveCopy(ctx, set.src, trackedDst, fullRef, root, copyOpts)
+			return copyutil.RecursiveCopy(ctx, set.src, trackedDst, fullRef, root, copyOpts)
 		}
 		return backupTag(ctx, set.src, trackedDst, fullRef, root, copyGraphOpts)
 	}(); err != nil {
