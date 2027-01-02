@@ -88,8 +88,8 @@ func TestRecursiveCopy_prepareCopyOptionFailure(t *testing.T) {
 		Size:      int64(len("nonexistent")),
 	}
 
-	if _, _, err := PrepareCopyOption(ctx, src, root, oras.ExtendedCopyGraphOptions{}); !errors.Is(err, errMockedFetch) {
-		t.Errorf("PrepareCopyOption() error = %v, want %v", err, errMockedFetch)
+	if err := RecursiveCopy(ctx, src, memory.New(), "", root, oras.ExtendedCopyGraphOptions{}); !errors.Is(err, errMockedFetch) {
+		t.Errorf("RecursiveCopy() error = %v, want %v", err, errMockedFetch)
 	}
 }
 
